@@ -1,0 +1,21 @@
+using AP_project_Razor.Models;
+using AP_project_Razor.Repository;
+using AP_project_Razor.Services;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o => { o.IdleTimeout = TimeSpan.FromMinutes(20); o.Cookie.Name = "GuestBookSession"; });
+string? cs = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<GuestBookContext>(o => o.UseSqlServer(cs));
+builder.Services.AddRazorPages();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+builder.Services.AddScoped<IHashService, HashService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+var app = builder.Build();
+app.UseStaticFiles();
+app.UseSession();
+app.MapRazorPages();
+app.Run();
